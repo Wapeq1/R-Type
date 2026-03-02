@@ -1,0 +1,227 @@
+Network Working Group                                          Clochette's Team
+Request for Comments: RTLP-001                                      Dec 2025
+Category: Informational
+
+                 R-Type Lobby Protocol (RTLP)
+        draft-clochette-rtlp-lobby-protocol-00
+
+Status of This Memo
+
+  This memo describes the RTLP, a lightweight client–server lobby
+  protocol for R-Type. It does not specify an Internet standard.
+  Distribution is unlimited.
+
+Copyright Notice
+
+   Copyright (c) 2025 IETF Trust and the persons identified as the
+   document authors. All rights reserved.
+
+Abstract
+
+  RTLP defines structured messages exchanged between client and
+  server for game discovery, room management, chat, and heartbeat.
+  All messages use framed transport and UTF-8 payloads encoded as
+  JSON objects.
+
+Table of Contents
+
+   1. Introduction ..................................................2
+   2. Command Format ................................................2
+   3. Command List ..................................................4
+   4. Example Exchanges .............................................5
+   5. Security Considerations .......................................6
+   6. References ....................................................6
+   7. Authors' Addresses ............................................7
+
+1. Introduction
+
+  RTLP is designed to support R-Type game lobbies. It provides
+  lightweight, structured communication between clients and server.
+  Messages are framed and encoded in UTF-8 JSON. Each message is
+  wrapped in a length + payload + CRC32 wrapper for transport.
+
+2. Command Format
+
+2.1. Message Wrapper
+
+  Each message is transported inside a generic wrapper:
+    - length: 32-bit unsigned integer
+    - payload: UTF-8 encoded JSON
+    - crc: 32-bit CRC checksum
+
+  The wrapper ensures integrity and easy parsing. The payload itself
+  contains the command information.
+
+2.2. Message Syntax
+
+  Client-to-Server and Server-to-Client messages follow the format:
+    [ STX <payload> EOT ]
+  where STX and EOT are control characters. Payload is UTF-8 JSON.
+
+3. Command List
+
+3.1. Client-to-Server Messages
+
+  ID 0x01 PRESENCE
+    Payload: { "pseudo": "..." }
+    Announces the client to the server.
+
+  ID 0x02 REQUEST_GAMES_LIST
+    Payload: NULL
+    Requests a list of available games.
+
+  ID 0x03 CREATE_ROOM
+    Payload: { "max_players": N, "lobby_name": "...",
+               "game_id": 42 }
+    Requests creation of a new room.
+
+  ID 0x04 REQUEST_ROOMS_LIST
+    Payload: NULL
+    Requests the list of available rooms.
+
+  ID 0x05 JOIN_ROOM
+    Payload: { "room_id": "..." }
+    Requests to join a specific room.
+
+  ID 0x06 LEAVE_ROOM
+    Payload: NULL
+    Requests leaving the current room.
+
+  ID 0x07 READY_STATUS
+    Payload: { "ready": true/false }
+    Updates the ready state of the client.
+
+  ID 0x08 ASSETS_STATUS
+    Payload: { "status": "OK"/"KO", "missing": [...] }
+    Reports asset availability to the server.
+
+  ID 0x09 GAME_START_OK
+    Payload: NULL
+    Confirms that the client successfully started the game process
+    and is ready to switch to the game (UDP) connection.
+
+  ID 0x0A CHAT_MESSAGE
+    Payload: { "msg": "..." }
+    Sends a chat message to the server.
+
+  ID 0x0B QUIT
+    Payload: NULL
+    Asks the server to disconnect this client cleanly from the lobby.
+
+  ID 0x0C LIVE
+    Payload: NULL
+    Heartbeat to indicate the client is alive.
+
+3.2. Server-to-Client Messages
+
+  ID 0x20 PRESENCE_ACK
+    Payload: { "client_id": "...", "pseudo": "..." }
+    Confirms client connection.
+
+  ID 0x21 GAMES_LIST
+    Payload: { "games": [{ "id": N, "name": "..." }, ...] }
+    Sends the list of available games.
+
+  ID 0x22 ROOMS_LIST
+    Payload: { "rooms": [{ "room_id": "...", "lobby_name": "...",
+                           "game_id": N, "players": N,
+                           "max_players": N }, ...] }
+    Sends the list of available rooms.
+
+  ID 0x23 ROOM_CREATED
+    Payload: { "room_id": "...", "lobby_name": "...",
+               "game_id": N }
+    Confirms room creation.
+
+  ID 0x24 ROOM_UPDATE
+    Payload: { "room_id": "...", "lobby_name": "...",
+               "game_id": N,
+               "players": [{ "pseudo": "...",
+                             "ready": true/false }, ...],
+               "max_players": N,
+               "event": "joined"/"left"/"updated" }
+    Broadcasts a room state update.
+
+  ID 0x25 JOIN_ROOM_ACK
+    Payload: NULL
+    Confirms successful join.
+
+  ID 0x26 LEAVE_ROOM_ACK
+    Payload: NULL
+    Confirms successful leave.
+
+  ID 0x27 ASSETS_REQUEST
+    Payload: { "required": [...] }
+    Requests the client to verify required / missing assets.
+
+  ID 0x28 SEND_ASSETS
+    Payload: { "filepath": "..." }
+    Sends or announces an asset to the client.
+
+  ID 0x29 GAME_START
+    Payload: { "port": N }
+    Instructs the client to connect to the game server on UDP port N.
+
+  ID 0x2A CHAT_MESSAGE
+    Payload: { "pseudo": "...", "msg": "..." }
+    Broadcasts a chat message to all clients.
+
+  ID 0x0B QUIT_ACK
+    Payload: NULL
+    Acknowledges a QUIT command and disconnects the client
+    from the lobby server.
+
+  ID 0x2C LIVE_ACK
+    Payload: NULL
+    Acknowledges a heartbeat message.
+
+  ID 0x2D ERROR
+    Payload: { "code": "0xEX", "message": "..." }
+    Notifies the client of an error condition.
+
+4. Example Exchanges
+
+4.1. Initial Handshake
+
+  Client -> Server: PRESENCE
+  Server -> Client: PRESENCE_ACK
+
+  Client -> Server: REQUEST_GAMES_LIST
+  Server -> Client: GAMES_LIST
+
+4.2. Room Creation
+
+  Client -> Server: CREATE_ROOM
+  Server -> Client: ROOM_CREATED
+
+  Client -> Server: READY_STATUS
+  Server -> Client: ROOM_UPDATE
+
+4.3. Chat Example
+
+  Client -> Server: CHAT_MESSAGE
+  Server -> Client: CHAT_MESSAGE
+
+4.4. Heartbeat
+
+  Client -> Server: LIVE
+  Server -> Client: LIVE_ACK
+
+5. Security Considerations
+
+  RTLP does not provide encryption or authentication. Implementations
+  SHOULD use a secure transport layer such as TLS to ensure privacy
+  and integrity of communications.
+
+6. References
+
+  [RFC2119] S. Bradner, "Key words for use in RFCs to Indicate
+            Requirement Levels", BCP 14, RFC 2119, March 1997.
+
+  [RFC7322] P. Hoffman, "RFC Style Guide", RFC 7322, September 2014.
+
+7. Authors' Addresses
+
+  Clochette's Team
+  Emails:
+  dev.clochette@gmail.com

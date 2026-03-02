@@ -1,0 +1,22 @@
+{
+  "background": {
+    "tile": {
+      "scale": 0.27,
+      "opacity": 0.4,
+      "spacing": 90,
+      "diagonalSpacing": 161
+    },
+    "animation": {
+      "angle": 45.0,
+      "speed": 25.0,
+      "fps": 120
+    },
+    "colors": {
+      "background": {
+        "r": 10,
+        "g": 10,
+        "b": 12
+      }
+    }
+  }
+}

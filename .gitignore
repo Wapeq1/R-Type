@@ -1,0 +1,66 @@
+# .gitignore
+
+# SYSTEM FILES
+.DS_Store
+Thumbs.db
+
+# IDE / EDITORS
+.vscode/
+.idea/
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.user
+*.opensdf
+*.autosave
+
+# BUILD / OUTPUT
+.build/
+build/
+bin/
+out/
+*.o
+*.obj
+*.a
+*.so
+*.dll
+*.exe
+*.out
+*.pdb
+*.mod
+*.log
+vgcore*
+core
+
+# SCRIPTS / TEMP
+*.bash
+*.tmp
+*.cache
+*.swp
+log
+
+# VCPKG IN-REPO (IMPORTANT)
+# vcpkg heavy folders (not to be committed)
+external/vcpkg/buildtrees/
+external/vcpkg/packages/
+external/vcpkg/installed/
+external/vcpkg/downloads/
+
+# CMake generated files
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+CTestTestfile.cmake
+B-CPP-500_rtype.pdf
+
+client_tcp
+client_tcp_udp
+client_udp
+
+server_udp
+server_tcp
+server_tcp_udp
+
+test_integrated_lobby
+test_lobby_server
+test_serializer_compression

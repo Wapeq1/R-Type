@@ -1,0 +1,11 @@
+<!DOCTYPE RCC>
+<RCC version="1.0">
+  <qresource>
+    <file alias="loading.gif">src/assets/loading.gif</file>
+    <file alias="lobby.png">src/assets/lobby_bg.png</file>
+    <file alias="rtype.png">src/assets/R-Type.png</file>
+    <file alias="clochette.png">src/assets/single_clochette_white.png</file>
+    <file alias="flappy_bird.png">src/assets/Flappy_Bird_icon.png</file>
+    <file alias="btn_sound.wav">src/assets/btn_sound.wav</file>
+  </qresource>
+</RCC>

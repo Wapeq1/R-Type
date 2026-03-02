@@ -1,0 +1,70 @@
+sudo dnf install cmake
+sudo dnf install gcc-c++
+sudo dnf install systemd-devel
+sudo dnf install libxkbcommon-devel libxkbcommon-x11-devel
+sudo dnf install xcb-util-cursor-devel
+sudo dnf install gperf libcap-devel libmount-devel
+sudo dnf install python3-jinja2 gperf libcap-devel libmount-devel libxcrypt-devel
+
+Certaines des dependances existe deja sur mon pc mais gemini ma donné ça:
+sudo dnf install xcb-util-wm-devel xcb-util-image-devel xcb-util-keysyms-devel xcb-util-renderutil-devel libXrender-devel libXi-devel
+
+Qu'on peut réduire à ça:
+sudo dnf install xcb-util-wm-devel xcb-util-keysyms-devel
+
+sudo dnf install xcb-util-devel
+
+C'est bon le builder fonctionne après ça mais l'appli m'affiche une erreur wayland +  des carré remplace tout les charactères
+
+Erreur wayland :
+export QT_QPA_PLATFORM=xcb
+juste avant de ./run.sh
+
+Erreur carré a la place de charaxtères : 
+sudo dnf install google-noto-sans-fonts dejavu-sans-fonts dejavu-serif-fonts google-noto-emoji-fonts
+Mais ne semble toujours pas marcher
+
+
+Pour gperf:
+mkdir -p external/vcpkg/installed/x64-linux/tools/gperf/
+rm -f external/vcpkg/installed/x64-linux/tools/gperf/gperf
+ln -sf /usr/bin/gperf external/vcpkg/installed/x64-linux/tools/gperf/gperf
+verif:
+ls -l external/vcpkg/installed/x64-linux/tools/gperf/gperf
+
+
+sudo dnf install perl-IPC-Cmd perl-FindBin
+sudo dnf install perl-core
+sudo dnf install ninja-build
+
+
+Pour ninja:
+rm -f external/vcpkg/downloads/tools/ninja/1.13.1-linux/ninja
+ln -sf /usr/bin/ninja external/vcpkg/downloads/tools/ninja/1.13.1-linux/ninja
+verif:
+ls -l external/vcpkg/downloads/tools/ninja/1.13.1-linux/ninja
+
+
+export VCPKG_FORCE_SYSTEM_BINARIES=1
+
+sudo dnf install libSM-devel libICE-devel
+
+sudo dnf install qt6-qtbase-devel
+
+
+QT_TOOLS_DIR="external/vcpkg/installed/x64-linux/tools/Qt6/bin"
+
+rm -f $QT_TOOLS_DIR/moc
+ln -sf /usr/lib64/qt6/libexec/moc $QT_TOOLS_DIR/moc
+
+rm -f $QT_TOOLS_DIR/rcc
+ln -sf /usr/lib64/qt6/libexec/rcc $QT_TOOLS_DIR/rcc
+
+rm -f $QT_TOOLS_DIR/uic
+ln -sf /usr/lib64/qt6/libexec/uic $QT_TOOLS_DIR/uic
+
+verif:
+ls -l $QT_TOOLS_DIR/moc
+
+mv external/vcpkg/installed/x64-linux/lib/libdbus-1.so.3 external/vcpkg/installed/x64-linux/lib/libdbus-1.so.3.bak
+mv external/vcpkg/installed/x64-linux/lib/libdbus-1.so external/vcpkg/installed/x64-linux/lib/libdbus-1.so.bak 2>/dev/null || true
